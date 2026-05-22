@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Production - Interactive Physics Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .canvas-container {
+            position: relative;
+            background: #0f172a;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+        .task-box {
+            border-left: 4px solid #10b981;
+            background: #ecfdf5;
+        }
+        .derivation-block {
+            background: #f1f5f9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.8;
+        }
+        .formula {
+            font-style: italic;
+            font-size: 1.25rem;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        @keyframes rotate-turbine {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinning-blade {
+            transform-origin: 150px 70px;
+            animation: rotate-turbine var(--spin-duration, 0s) linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+    <header class="bg-slate-950 text-white py-12 px-6 shadow-lg border-b border-emerald-500/30">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-emerald-200 to-teal-400">
+                Energy Production
+            </h1>
+            <div class="flex flex-wrap gap-3 mb-6">
+                <span class="bg-emerald-950 text-emerald-300 border border-emerald-800/50 px-3 py-1 rounded-full text-sm font-semibold">Renewable vs. Non-Renewable</span>
+                <span class="bg-emerald-950 text-emerald-300 border border-emerald-800/50 px-3 py-1 rounded-full text-sm font-semibold">Wind Generation</span>
+                <span class="bg-emerald-950 text-emerald-300 border border-emerald-800/50 px-3 py-1 rounded-full text-sm font-semibold">Pumped Storage</span>
+                <span class="bg-emerald-950 text-emerald-300 border border-emerald-800/50 px-3 py-1 rounded-full text-sm font-semibold">Wave OWC</span>
+            </div>
+            <div class="bg-emerald-950/40 p-6 rounded-xl border border-emerald-900/40">
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">IB ONLY</div>
+                <h2 class="text-xl font-semibold mb-2 text-emerald-300">Learning Objectives</h2>
+                <ul class="list-disc ml-5 space-y-1 text-slate-300">
+                    <li>Distinguish between renewable and non-renewable primary energy sources.</li>
+                    <li>Explain the mechanics of nuclear fuel, wind generators, pumped storage, and OWC wave systems.</li>
+                    <li>Calculate energy density, specific energy, and power outputs using standard mechanics equations.</li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto py-12 px-6 space-y-16">
+
+        <section class="prose prose-emerald max-w-none">
+            <h2 class="text-2xl font-bold border-b-2 border-emerald-200 pb-2">Nature of Science</h2>
+            <p class="italic text-slate-600">
+                "Humans have harnessed energy in different forms to meet our needs. Due to population increase and technological development, our consumption of energy has increased drastically. This exploitation of energy has improved livelihoods but has also come at a price. The perceived and actual risks of nuclear power and greenhouse gas emissions continue to burden our global ecosystem. Consequently, we must direct scientific effort to alternative, environmentally friendly, and renewable forms of energy."
+            </p>
+        </section>
+
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold border-b-2 border-emerald-200 pb-2">1. Primary Energy Sources & Energy Densities</h2>
+            <p>
+                <strong>Primary energy sources</strong> are direct sources of energy from the natural environment and has not been transformed (e.g., coal, crude oil, solar radiation, wind, uranium-235).
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                    <h3 class="font-bold text-emerald-900">Renewable Energy</h3>
+                    <p class="text-sm text-slate-600">Sources that are naturally replenished on a human timescale, meaning they cannot be depleted.</p>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded font-semibold">Solar</span>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded font-semibold">Wind</span>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded font-semibold">Hydroelectric</span>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded font-semibold">Wave</span>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                    <h3 class="font-bold text-red-900">Non-Renewable Energy</h3>
+                    <p class="text-sm text-slate-600">Finite energy sources that are consumed faster than they can form naturally, eventually leading to depletion.</p>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded font-semibold">Coal</span>
+                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded font-semibold">Crude Oil</span>
+                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded font-semibold">Natural Gas</span>
+                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded font-semibold">Uranium-235</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="font-bold text-lg text-slate-800 mt-6">Specific Energy vs. Energy Density</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-100 p-5 rounded-xl space-y-2">
+                    <h4 class="font-bold text-slate-800">Specific Energy ($E_s$)</h4>
+                    <p class="text-xs">The energy released per unit mass of fuel consumed:</p>
+                    <div class="text-center font-bold text-sm bg-white p-2 rounded border font-mono">
+                        $$E_s = \frac{\text{Energy}}{\text{Mass}} \quad (\text{J kg}^{-1})$$
+                    </div>
+                </div>
+                <div class="bg-slate-100 p-5 rounded-xl space-y-2">
+                    <h4 class="font-bold text-slate-800">Energy Density ($E_d$)</h4>
+                    <p class="text-xs">The energy released per unit volume of fuel consumed:</p>
+                    <div class="text-center font-bold text-sm bg-white p-2 rounded border font-mono">
+                        $$E_d = \frac{\text{Energy}}{\text{Volume}} \quad (\text{J m}^{-3})$$
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
+                <h3 class="font-bold text-md text-emerald-950">Interactive fuel comparison chart</h3>
+                <div class="space-y-3 font-mono text-xs">
+                    <div class="space-y-1">
+                        <div class="flex justify-between"><span>Uranium-235 (Fission)</span> <span class="font-bold text-emerald-600">80,000,000 MJ/kg</span></div>
+                        <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full" style="width: 100%"></div></div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between"><span>Natural Gas</span> <span class="font-bold text-slate-600">55 MJ/kg</span></div>
+                        <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden"><div class="bg-slate-400 h-full" style="width: 0.0001%"></div></div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between"><span>Coal</span> <span class="font-bold text-slate-600">30 MJ/kg</span></div>
+                        <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden"><div class="bg-slate-400 h-full" style="width: 0.0001%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold border-b-2 border-emerald-200 pb-2">2. Wind Turbine Power Generation</h2>
+            <div class="derivation-block space-y-2">
+                <div>Theoretical wind power derivation:</div>
+                <div class="text-center font-bold text-indigo-900 text-lg mt-2">
+                    $$P = \frac{1}{2} A \rho v^3$$
+                </div>
+                <div class="text-xs text-slate-500 mt-2 text-center">Where $A = \pi r^2$ is the swept area and $v$ is wind velocity.</div>
+            </div>
+
+            <div class="canvas-container h-80 bg-slate-900 p-4 flex flex-col justify-between" id="wind-sandbox">
+                <div class="flex justify-between items-center text-white text-xs font-mono bg-black/40 p-2 rounded">
+                    <div>Simulator: <span class="text-teal-400 font-bold">Wind Generator Power</span></div>
+                    <div>Swept Area (A): <span id="wind-area-lbl" class="text-emerald-400">0.0 m²</span></div>
+                    <div>Max Theoretical Power: <span id="wind-power-lbl" class="text-yellow-400 font-bold">0.0 W</span></div>
+                </div>
+                <div class="relative w-full h-36 flex items-center justify-center">
+                    <svg width="300" height="180" viewBox="0 0 300 180" class="overflow-visible">
+                        <line x1="150" y1="70" x2="150" y2="170" stroke="#cbd5e1" stroke-width="4" />
+                        <g id="turbine-blades" class="spinning-blade" style="--spin-duration: 2s;">
+                            <path d="M 150 70 Q 146 30 150 10 Q 154 30 150 70" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+                            <path d="M 150 70 Q 115 90 98 100 Q 120 105 150 70" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+                            <path d="M 150 70 Q 185 90 202 100 Q 180 105 150 70" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+                        </g>
+                    </svg>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-white text-xs">
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Wind Speed (v): <span id="wind-v-lbl" class="text-emerald-400">10.0 m/s</span></label>
+                        <input type="range" id="wind-v-slider" min="0" max="25" step="0.5" value="10" class="w-full bg-slate-700 h-1 rounded" oninput="updateWindSim()">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Rotor Radius (r): <span id="wind-r-lbl" class="text-emerald-400">15 m</span></label>
+                        <input type="range" id="wind-r-slider" min="5" max="40" value="15" class="w-full bg-slate-700 h-1 rounded" oninput="updateWindSim()">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold border-b-2 border-emerald-200 pb-2">3. Pumped Storage Hydroelectric Systems</h2>
+            <p>
+                <strong>Pumped storage systems</strong> act as giant physical batteries for the electrical grid. They are used to make up for <em>energy deficits</em> when demand exceeds the output of "baseload" stations (nuclear and wind).
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-emerald-900">Operating Modes</h3>
+                    <ul class="list-disc ml-5 text-sm text-slate-700 space-y-2">
+                        <li><strong>High Demand:</strong> Water is released from the upper reservoir to the lower reservoir, spinning a turbine to generate electricity.</li>
+                        <li><strong>Low Demand:</strong> Surplus electricity from the grid is used to pump water from the lower reservoir back up to the top, storing energy as $E_p$.</li>
+                    </ul>
+                    <div class="p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-900">
+                        Baseload stations run 24/7. Pumped storage handles the "peaks" and "troughs" of consumer usage.
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                    <h3 class="font-bold text-emerald-900">Energy Derivation</h3>
+                    <p class="text-sm text-slate-600">The maximum power available from falling water depends on its mass flow rate and head height ($\Delta h$):</p>
+                    <div class="derivation-block text-xs space-y-2 font-mono">
+                        <div>$E_p = m g \Delta h$</div>
+                        <div>Since mass $m = \rho V$ (density $\times$ volume):</div>
+                        <div>$E_p = \rho V g \Delta h$</div>
+                        <div>Power $P = \frac{E_p}{t} = \frac{m}{t} g \Delta h$</div>
+                        <div class="text-center font-bold text-indigo-950 text-sm border-t pt-2 mt-2">
+                            $$P = \left(\frac{V}{t}\right) \rho g \Delta h$$
+                        </div>
+                        <div class="text-center text-[10px] text-slate-500">$\frac{V}{t}$ is the volume flow rate ($\text{m}^3\text{ s}^{-1}$)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pumped Storage Interactive Simulator -->
+            <div class="canvas-container h-[430px] bg-slate-900 p-4 flex flex-col justify-between" id="pumped-sandbox">
+                <div class="flex justify-between items-center text-white text-xs font-mono bg-black/40 p-2 rounded">
+                    <div>Simulator: <span class="text-teal-400 font-bold">Pumped Hydroelectric System</span></div>
+                    <div>Operating Mode: <span id="pumped-mode-status" class="text-emerald-400 font-bold">Generation (High Demand)</span></div>
+                    <div>Electrical Power: <span id="pumped-power-lbl" class="text-yellow-400 font-bold">0.00 MW</span></div>
+                </div>
+
+                <div class="relative w-full h-56 flex items-center justify-center">
+                    <svg width="340" height="220" viewBox="0 0 340 220" class="overflow-visible">
+                        <!-- Mountain/Hill Side Profile -->
+                        <path d="M 20 60 L 120 60 L 120 160 L 220 160 L 320 160" fill="none" stroke="#475569" stroke-width="4" />
+                        <path d="M 20 220 L 20 60 L 120 60 L 120 160 L 220 160 L 320 160 L 320 220 Z" fill="#1e293b" opacity="0.4" />
+
+                        <!-- Upper Reservoir Water -->
+                        <rect x="24" y="62" width="92" height="40" fill="#3b82f6" fill-opacity="0.7" id="svg-upper-water" />
+                        <rect x="24" y="60" width="92" height="2" fill="#60a5fa" />
+
+                        <!-- Lower Reservoir Water -->
+                        <rect x="224" y="162" width="92" height="40" fill="#3b82f6" fill-opacity="0.7" id="svg-lower-water" />
+                        <rect x="224" y="160" width="92" height="2" fill="#60a5fa" />
+
+                        <!-- Connection Penstock (Pipe) -->
+                        <path d="M 100 80 L 100 180 L 240 180" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round" />
+                        <path d="M 100 80 L 100 180 L 240 180" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" id="svg-penstock-flow" stroke-dasharray="6" />
+
+                        <!-- Turbine House and Spinning Turbine -->
+                        <circle cx="100" cy="180" r="16" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+                        <!-- Turbine blades -->
+                        <line x1="100" y1="166" x2="100" y2="194" stroke="#ffffff" stroke-width="3" id="svg-pumped-turbine" />
+
+                        <!-- Labels -->
+                        <text x="70" y="50" font-size="10" fill="#cbd5e1" font-weight="bold" text-anchor="middle">Upper Reservoir</text>
+                        <text x="270" y="150" font-size="10" fill="#cbd5e1" font-weight="bold" text-anchor="middle">Lower Reservoir</text>
+                        <text x="175" y="125" font-size="9" fill="#94a3b8" text-anchor="middle" id="svg-head-lbl">Height = 250 m</text>
+                    </svg>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-white text-xs items-center">
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Height Head ($\Delta h$): <span id="pumped-h-lbl" class="text-teal-400">250 m</span></label>
+                        <input type="range" id="pumped-h-slider" min="100" max="400" step="10" value="250" class="w-full bg-slate-700 h-1 rounded" oninput="updatePumpedSim()">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Flow Rate ($\frac{V}{t}$): <span id="pumped-q-lbl" class="text-teal-400">25 m³/s</span></label>
+                        <input type="range" id="pumped-q-slider" min="5" max="50" step="1" value="25" class="w-full bg-slate-700 h-1 rounded" oninput="updatePumpedSim()">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Plant Efficiency ($\eta$): <span id="pumped-eta-lbl" class="text-teal-400">80%</span></label>
+                        <input type="range" id="pumped-eta-slider" min="60" max="95" step="1" value="80" class="w-full bg-slate-700 h-1 rounded" oninput="updatePumpedSim()">
+                    </div>
+                    <div>
+                        <button id="btn-pumped-mode" onclick="togglePumpedMode()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded text-center transition">Switch to Pumping</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold border-b-2 border-emerald-200 pb-2">4. Oscillating Water Column (OWC) Wave Power</h2>
+            <p>
+                An <strong>Oscillating Water Column (OWC)</strong> harnesses ocean wave energy by using the changing sea level to move an internal column of air.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <h3 class="font-bold text-emerald-900 mb-2">Mechanism of Action</h3>
+                        <ol class="list-decimal ml-5 text-sm text-slate-700 space-y-2">
+                            <li>As a wave enters the lower chamber, the rising water level forces air into an upper chamber.</li>
+                            <li>The high-pressure air is pushed through a <strong>pneumatic turbine</strong>, causing it to rotate.</li>
+                            <li>When the wave retreats, air is sucked back through the turbine, continuing the rotation.</li>
+                        </ol>
+                    </div>
+                    <div class="bg-emerald-50 p-4 border border-emerald-100 rounded-lg">
+                        <h4 class="font-bold text-emerald-900 text-sm">Key Advantage</h4>
+                        <p class="text-xs text-emerald-800">
+                            The turbine and mechanical components are located in the upper chamber, isolated from the seawater. This prevents corrosion from salt water and impact damage from floating debris.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 canvas-container h-64 bg-slate-900 flex items-center justify-center p-4">
+                    <svg width="240" height="180" viewBox="0 0 240 180" class="overflow-visible">
+                        <path d="M 40 40 L 40 160 L 140 160 L 140 40" fill="none" stroke="#94a3b8" stroke-width="4" />
+                        <path id="owc-water" d="M 20 140 Q 60 120 100 140 T 180 140" fill="#3b82f6" fill-opacity="0.6" stroke="#60a5fa" stroke-width="2" />
+                        <rect x="80" y="20" width="20" height="40" fill="#475569" rx="2" />
+                        <line x1="90" y1="20" x2="90" y2="60" stroke="#f1f5f9" stroke-width="2" id="owc-blade" />
+                        <path d="M 90 80 L 90 50" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)" id="air-arrow" />
+                        <text x="105" y="85" font-size="9" fill="#38bdf8" font-weight="bold">Compressed Air</text>
+                        <defs>
+                            <marker id="arrow-blue" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0, 6 2.5, 0 5" fill="#38bdf8" /></marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <h3 class="font-bold text-emerald-950 text-lg">Mathematical Power Output Derivation</h3>
+                <p class="text-sm text-slate-600">
+                    To estimate the maximum theoretical power available from ocean surface waves, consider a deep-water wave of amplitude $A$, wavefront width length $L$, and wavelength $\lambda$:
+                </p>
+                <div class="derivation-block text-sm space-y-2">
+                    <div>1. We approximate the mass of a single wave crest hump of length $\frac{\lambda}{2}$ as a rectangular water block:</div>
+                    <div class="pl-4 font-mono">$$\Delta m = \rho \cdot \text{Volume} \approx \rho \cdot A \cdot L \cdot \frac{\lambda}{2}$$</div>
+                    <div>2. The average center of mass height to which this water is raised above undisturbed sea level is:</div>
+                    <div class="pl-4 font-mono">$$\bar{h} = \frac{1}{2}A$$</div>
+                    <div>3. The total gravitational potential energy $E_p$ associated with this wave crest is:</div>
+                    <div class="pl-4 font-mono">$$E_p = \Delta m \cdot g \cdot \bar{h} = \left(\rho A L \frac{\lambda}{2}\right) g \left(\frac{1}{2}A\right) = \frac{1}{4} \rho g L \lambda A^2$$</div>
+                    <div>4. Wave power ($P$) is the energy transferred per wave cycle period ($T$), where wave speed is $v = \frac{\lambda}{T}$:</div>
+                    <div class="text-center font-bold text-emerald-900 text-lg mt-2">
+                        $$P = \frac{E_p}{T} = \frac{1}{4} \rho g L A^2 \left(\frac{\lambda}{T}\right) = \frac{1}{4} \rho g L A^2 v$$
+                    </div>
+                    <div class="text-xs text-slate-500 mt-2 text-center">Hence, the available wave power per unit length of wave crest ($P/L$) is directly proportional to the <strong>speed ($v$)</strong> and the <strong>square of the wave amplitude ($A^2$)</strong>: $\frac{P}{L} = \frac{1}{4}\rho g A^2 v$.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold border-b-2 border-emerald-200 pb-2">5. Solar Photovoltaic Arrays</h2>
+            <div class="derivation-block text-center text-xl font-bold text-indigo-950">
+                $$P = \eta \cdot I \cdot A$$
+            </div>
+            
+            <div class="canvas-container h-80 bg-slate-900 p-4 flex flex-col justify-between" id="solar-sandbox">
+                <div class="flex justify-between items-center text-white text-xs font-mono bg-black/40 p-2 rounded">
+                    <div>Array Simulation: <span class="text-amber-400 font-bold">Solar Power Generation</span></div>
+                    <div>Total Output Power ($P$): <span id="solar-p-lbl" class="text-emerald-400 font-bold">0.0 W</span></div>
+                </div>
+                <div class="relative w-full h-36 flex items-center justify-center">
+                    <div class="grid grid-cols-6 gap-2 p-3 bg-slate-950/80 rounded-xl border border-slate-800" id="pv-cell-grid"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-white text-xs">
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Solar Intensity (I): <span id="solar-i-lbl" class="text-emerald-400">800 W/m²</span></label>
+                        <input type="range" id="solar-i-slider" min="100" max="1200" step="50" value="800" class="w-full bg-slate-700 h-1 rounded" oninput="updateSolarSim()">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Total Panel Area (A): <span id="solar-a-lbl" class="text-emerald-400">6.0 m²</span></label>
+                        <input type="range" id="solar-a-slider" min="1.0" max="15.0" step="0.5" value="6" class="w-full bg-slate-700 h-1 rounded" oninput="updateSolarSim()">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-10">
+            <h2 class="text-3xl font-bold text-center text-emerald-950 pt-8">Calculation Challenges</h2>
+
+            <div class="bg-white p-8 rounded-2xl shadow-md border border-slate-200">
+                <div class="flex items-start justify-between mb-4">
+                    <h3 class="text-xl font-bold text-emerald-900">Task 1: Wind Generator Efficiency Calculation</h3>
+                    <span class="text-slate-400 font-mono text-sm">[6 Marks]</span>
+                </div>
+                <div class="space-y-4">
+                    <div class="space-y-2">
+                        <p class="font-bold">a) Calculate the maximum theoretical kinetic power available from a turbine with 12m blades in 9.5 m/s wind. ($\rho = 1.22 \text{ kg m}^{-3}$)</p>
+                        <div class="flex gap-4 items-center mt-1">
+                            <input type="number" id="task1a-input" class="p-2 border border-slate-300 rounded-lg w-48 outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Power" step="1">
+                            <span class="text-slate-500 text-sm">W</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="font-bold">b) If the turbine unit has an electrical efficiency of $36\%$, calculate the final useful electrical power generated.</p>
+                        <div class="flex gap-4 items-center mt-1">
+                            <input type="number" id="task1b-input" class="p-2 border border-slate-300 rounded-lg w-48 outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Electrical Power" step="1">
+                            <span class="text-slate-500 text-sm">W</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-4">
+                    <button onclick="checkTask1()" class="bg-emerald-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-emerald-700 transition">Check Answers</button>
+                    <button onclick="toggleSolution('sol-1')" class="bg-slate-100 text-slate-700 px-6 py-2 rounded-lg font-bold hover:bg-slate-200">Show Full Solution</button>
+                </div>
+                <p id="msg-task-1" class="mt-4 font-medium"></p>
+                <div id="sol-1" class="hidden mt-4 p-6 bg-slate-50 border-l-4 border-emerald-500 rounded text-sm space-y-4">
+                    <strong>Step-by-step Solution:</strong><br>
+                    <p><b>Part a): Maximum Theoretical Power</b><br>
+                    Swept area: $A = \pi r^2 = \pi \times 12^2 \approx 452.4\text{ m}^2$.<br>
+                    Power: $P_{\text{theo}} = \frac{1}{2} A \rho v^3 = \frac{1}{2} \times 452.4 \times 1.22 \times 9.5^3 \approx \mathbf{236,599\text{ W}}$.</p>
+                    <p><b>Part b): Useful Power</b><br>
+                    $P_{\text{elec}} = 236,599 \times 0.36 \approx \mathbf{85,176\text{ W}}$.</p>
+                </div>
+            </div>
+
+            <!-- Task 2 (Pumped Storage) -->
+            <div class="bg-white p-8 rounded-2xl shadow-md border border-slate-200">
+                <div class="flex items-start justify-between mb-4">
+                    <h3 class="text-xl font-bold text-emerald-900">Task 2: Pumped Storage Hydroelectric Balance</h3>
+                    <span class="text-slate-400 font-mono text-sm">[6 Marks]</span>
+                </div>
+                <p class="mb-4">
+                    A pumped storage station operates with a vertical height difference ($\Delta h$) of $180\text{ m}$ between reservoirs. During low-demand nighttime periods, a surplus electrical power of $12\text{ MW}$ ($12 \times 10^6\text{ W}$) is supplied to the station's pumps, which operate at a mechanical pumping efficiency of $75\%$. (Use $\rho_{\text{water}} = 1000\text{ kg m}^{-3}$ and $g = 9.81\text{ m s}^{-2}$)
+                </p>
+                <div class="space-y-4">
+                    <div class="space-y-2">
+                        <p class="font-bold">a) Calculate the volume flow rate ($\frac{V}{t}$) of water pumped up to the upper reservoir. [3 marks]</p>
+                        <div class="flex gap-4 items-center mt-1">
+                            <input type="number" id="task2a-input" class="p-2 border border-slate-300 rounded-lg w-48 outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Volume Flow Rate" step="0.01">
+                            <span class="text-slate-500 text-sm">$\text{m}^3\text{ s}^{-1}$</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="font-bold">b) During peak daytime hours, water is released back down to generate power at the same flow rate of $5.10\text{ m}^3\text{ s}^{-1}$. If the turbine-generation system has an efficiency of $85\%$, calculate the electrical power generated in Megawatts ($\text{MW}$). [3 marks]</p>
+                        <div class="flex gap-4 items-center mt-1">
+                            <input type="number" id="task2b-input" class="p-2 border border-slate-300 rounded-lg w-48 outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Generated Power" step="0.01">
+                            <span class="text-slate-500 text-sm">$\text{MW}$</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-4">
+                    <button onclick="checkTask2()" class="bg-emerald-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-emerald-700 transition">Check Answers</button>
+                    <button onclick="toggleSolution('sol-2')" class="bg-slate-100 text-slate-700 px-6 py-2 rounded-lg font-bold hover:bg-slate-200">Show Full Solution</button>
+                </div>
+                <p id="msg-task-2" class="mt-4 font-medium"></p>
+                <div id="sol-2" class="hidden mt-4 p-6 bg-slate-50 border-l-4 border-emerald-500 rounded text-sm space-y-4">
+                    <strong>Step-by-step Solution:</strong><br>
+                    <p><b>Part a): Volume Flow Rate during Pumping</b><br>
+                    The electrical pumping power is converted into gravitational potential energy rate with $75\%$ efficiency:<br>
+                    $$P_{\text{useful}} = P_{\text{pump}} \times \eta_{\text{pump}} = 12 \times 10^6\text{ W} \times 0.75 = 9.0 \times 10^6\text{ W}$$<br>
+                    Since $P_{\text{useful}} = \left(\frac{V}{t}\right) \rho g \Delta h$, we rearrange to solve for volume flow rate $\frac{V}{t}$:<br>
+                    $$\frac{V}{t} = \frac{P_{\text{useful}}}{\rho g \Delta h} = \frac{9.0 \times 10^6\text{ W}}{1000\text{ kg m}^{-3} \times 9.81\text{ m s}^{-2} \times 180\text{ m}} = \frac{9.0 \times 10^6}{1.7658 \times 10^6} \approx \mathbf{5.10\text{ m}^3\text{ s}^{-1}}$$</p>
+                    
+                    <p><b>Part b): Peak Daytime Electrical Power Output</b><br>
+                    When discharging, the maximum potential power of the falling water is:<br>
+                    $$P_{\text{potential}} = \left(\frac{V}{t}\right) \rho g \Delta h = 5.10\text{ m}^3\text{ s}^{-1} \times 1000\text{ kg m}^{-3} \times 9.81\text{ m s}^{-2} \times 180\text{ m} \approx 9,005,580\text{ W}$$<br>
+                    The electrical power output developed by the turbine generator operating at $85\%$ efficiency is:<br>
+                    $$P_{\text{gen}} = P_{\text{potential}} \times \eta_{\text{gen}} = 9,005,580\text{ W} \times 0.85 \approx 7,654,743\text{ W} \approx \mathbf{7.65\text{ MW}}$$</p>
+                </div>
+            </div>
+
+            <!-- Task 3 (OWC Wave Power) -->
+            <div class="bg-white p-8 rounded-2xl shadow-md border border-slate-200">
+                <div class="flex items-start justify-between mb-4">
+                    <h3 class="text-xl font-bold text-emerald-900">Task 3: Oscillating Water Column (OWC) Wave Power</h3>
+                    <span class="text-slate-400 font-mono text-sm">[6 Marks]</span>
+                </div>
+                <p class="mb-4">
+                    An Oscillating Water Column (OWC) wave energy collector chamber of shoreline width $L = 12.0\text{ m}$ is exposed to deep-water ocean surface waves. The ocean waves have an amplitude $A = 1.6\text{ m}$ and travel toward the shoreline at a velocity $v = 6.2\text{ m s}^{-1}$. (Use density of seawater $\rho_{\text{sea}} = 1025\text{ kg m}^{-3}$ and $g = 9.81\text{ m s}^{-2}$)
+                </p>
+                <div class="space-y-4">
+                    <div class="space-y-2">
+                        <p class="font-bold">a) Calculate the total theoretical mechanical wave power incident on the collector chamber, using the simplified derivation: $P = \frac{1}{4} \rho g L A^2 v$. [3 marks]</p>
+                        <div class="flex gap-4 items-center mt-1">
+                            <input type="number" id="task3a-input" class="p-2 border border-slate-300 rounded-lg w-48 outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Theoretical Power" step="1">
+                            <span class="text-slate-500 text-sm">W</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="font-bold">b) If the wave-to-air pneumatic turbine system has a conversion efficiency of $35\%$, determine the useful electrical power developed by the generator. [3 marks]</p>
+                        <div class="flex gap-4 items-center mt-1">
+                            <input type="number" id="task3b-input" class="p-2 border border-slate-300 rounded-lg w-48 outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Useful Power" step="1">
+                            <span class="text-slate-500 text-sm">W</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-4">
+                    <button onclick="checkTask3()" class="bg-emerald-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-emerald-700 transition">Check Answers</button>
+                    <button onclick="toggleSolution('sol-3')" class="bg-slate-100 text-slate-700 px-6 py-2 rounded-lg font-bold hover:bg-slate-200">Show Full Solution</button>
+                </div>
+                <p id="msg-task-3" class="mt-4 font-medium"></p>
+                <div id="sol-3" class="hidden mt-4 p-6 bg-slate-50 border-l-4 border-emerald-500 rounded text-sm space-y-4">
+                    <strong>Step-by-step Solution:</strong><br>
+                    <p><b>Part a): Total Incident Theoretical Wave Power</b><br>
+                    Using the simplified wave power equation:<br>
+                    $$P = \frac{1}{4} \rho g L A^2 v$$<br>
+                    Substitute the given values ($A = 1.6\text{ m}$, $L = 12.0\text{ m}$, $v = 6.2\text{ m s}^{-1}$, $\rho = 1025\text{ kg m}^{-3}$):<br>
+                    $$P = 0.25 \times 1025\text{ kg m}^{-3} \times 9.81\text{ m s}^{-2} \times 12.0\text{ m} \times (1.6\text{ m})^2 \times 6.2\text{ m s}^{-1}$$<br>
+                    $$P = 251.25625 \times 12.0 \times 2.56 \times 6.2 = 3015.075 \times 15.872 \approx \mathbf{478,555\text{ W}}$$ (or $478.6\text{ kW}$).</p>
+                    
+                    <p><b>Part b): Useful Electrical Power Gained</b><br>
+                    Applying the conversion efficiency of $35\%$ ($0.35$):<br>
+                    $$P_{\text{elec}} = P \times \eta_{\text{owc}} = 478,555.2\text{ W} \times 0.35 \approx \mathbf{167,494\text{ W}}$$ (or $167.5\text{ kW}$).</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-8 bg-emerald-50/30 p-8 rounded-3xl border border-emerald-100">
+            <h2 class="text-3xl font-bold text-indigo-900 border-b-2 border-indigo-200 pb-2">Quick Knowledge Check</h2>
+            <div id="quiz-container" class="space-y-8">
+                <!-- Question 1 -->
+                <div class="space-y-3">
+                    <p class="font-bold text-lg">1. What is the primary role of a pumped storage system in a national electricity grid?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="checkMCQ(1, 'A')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-1">A: To provide constant baseload power throughout the night.</button>
+                        <button onclick="checkMCQ(1, 'B')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-1">B: To compensate for energy deficits when demand peaks suddenly.</button>
+                        <button onclick="checkMCQ(1, 'C')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-1">C: To increase the specific energy of nuclear fuel rods.</button>
+                        <button onclick="checkMCQ(1, 'D')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-1">D: To reduce the volume flow rate of industrial water cooling.</button>
+                    </div>
+                    <p id="feedback-1" class="hidden font-medium text-sm"></p>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="space-y-3">
+                    <p class="font-bold text-lg">2. Which equation represents the theoretical power available from water released in a pumped storage system?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="checkMCQ(2, 'A')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-2">A: $P = \frac{1}{2} A \rho v^3$</button>
+                        <button onclick="checkMCQ(2, 'B')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-2">B: $P = \left(\frac{V}{t}\right) \rho g \Delta h$</button>
+                        <button onclick="checkMCQ(2, 'C')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-2">C: $P = \eta I A$</button>
+                        <button onclick="checkMCQ(2, 'D')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-2">D: $P = I^2 R$</button>
+                    </div>
+                    <p id="feedback-2" class="hidden font-medium text-sm"></p>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="space-y-3">
+                    <p class="font-bold text-lg">3. In an Oscillating Water Column (OWC) wave energy generator, how does the maximum theoretical power per unit length of wave crest scale with the wave's properties?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="checkMCQ(3, 'A')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-3">A: Directly proportional to the amplitude and inversely proportional to the speed ($P/L \propto \frac{A}{v}$).</button>
+                        <button onclick="checkMCQ(3, 'B')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-3">B: Directly proportional to the speed and the square of the wave amplitude ($P/L \propto A^2 v$).</button>
+                        <button onclick="checkMCQ(3, 'C')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-3">C: Inversely proportional to the density of seawater and gravity ($P/L \propto \frac{1}{\rho g}$).</button>
+                        <button onclick="checkMCQ(3, 'D')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-3">D: Directly proportional to the cube of the wave speed ($P/L \propto v^3$).</button>
+                    </div>
+                    <p id="feedback-3" class="hidden font-medium text-sm"></p>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="space-y-3">
+                    <p class="font-bold text-lg">4. Approximately how does the specific energy of Uranium-235 (fission) compare to fossil fuels like coal?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="checkMCQ(4, 'A')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-4">A: It is about 100 times smaller due to nuclear shielding requirements.</button>
+                        <button onclick="checkMCQ(4, 'B')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-4">B: It is about 2.6 million times larger due to nuclear fission mass defect conversion ($E = m c^2$).</button>
+                        <button onclick="checkMCQ(4, 'C')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-4">C: It is about 2.6 times larger.</button>
+                        <button onclick="checkMCQ(4, 'D')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-4">D: It is exactly equal, but nuclear reactions run cleaner than chemical ones.</button>
+                    </div>
+                    <p id="feedback-4" class="hidden font-medium text-sm"></p>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="space-y-3">
+                    <p class="font-bold text-lg">5. Why are individual solar photovoltaic (PV) cells typically arranged in a combined series-parallel network?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="checkMCQ(5, 'A')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-5">A: To absorb a wider range of the solar electromagnetic spectrum.</button>
+                        <button onclick="checkMCQ(5, 'B')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-5">B: To increase the total output electromotive force (emf) while managing and optimizing the array's total internal resistance.</button>
+                        <button onclick="checkMCQ(5, 'C')" class="p-3 text-left bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition quiz-opt-5">C: To bypass the Betz limit of kinetic conversion.</button>
+                    </div>
+                    <p id="feedback-5" class="hidden font-medium text-sm"></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-950 text-emerald-200 py-12 px-6 text-center text-sm border-t border-emerald-950">
+        <p>&copy; 2026 Energy Production & Physics Learning Module. Variables and equations formatted in standard LaTeX representations.</p>
+    </footer>
+
+    <script>
+        // Global variables for simulators
+        let pumpedMode = 'generation';
+        let pumpedQ = 25;
+        let pumpedTurbineAngle = 0;
+
+        // --- 1. WIND TURBINE SIMULATOR ---
+        function updateWindSim() {
+            const rSlider = document.getElementById('wind-r-slider');
+            const vSlider = document.getElementById('wind-v-slider');
+            if (!rSlider || !vSlider) return;
+
+            const r = parseFloat(rSlider.value);
+            const v = parseFloat(vSlider.value);
+            
+            const rLbl = document.getElementById('wind-r-lbl');
+            const vLbl = document.getElementById('wind-v-lbl');
+            if (rLbl) rLbl.innerText = r + ' m';
+            if (vLbl) vLbl.innerText = v.toFixed(1) + ' m/s';
+            
+            const area = Math.PI * r * r;
+            const power = 0.5 * area * 1.2 * Math.pow(v, 3);
+            
+            const areaLbl = document.getElementById('wind-area-lbl');
+            const powerLbl = document.getElementById('wind-power-lbl');
+            if (areaLbl) areaLbl.innerText = Math.round(area).toLocaleString() + ' m²';
+            if (powerLbl) powerLbl.innerText = Math.round(power).toLocaleString() + ' W';
+            
+            const blades = document.getElementById('turbine-blades');
+            if (blades) {
+                if (v === 0) { blades.style.setProperty('--spin-duration', '0s'); }
+                else { blades.style.setProperty('--spin-duration', Math.max(0.2, 20 / v) + 's'); }
+            }
+        }
+
+        // --- 2. PUMPED STORAGE HYDROELECTRIC SIMULATOR ---
+        function updatePumpedSim() {
+            const hSlider = document.getElementById('pumped-h-slider');
+            const qSlider = document.getElementById('pumped-q-slider');
+            const etaSlider = document.getElementById('pumped-eta-slider');
+            
+            if (!hSlider || !qSlider || !etaSlider) return;
+
+            const h = parseFloat(hSlider.value);
+            const q = parseFloat(qSlider.value);
+            const eta = parseFloat(etaSlider.value) / 100;
+
+            document.getElementById('pumped-h-lbl').innerText = h + ' m';
+            document.getElementById('pumped-q-lbl').innerText = q + ' m³/s';
+            document.getElementById('pumped-eta-lbl').innerText = Math.round(eta * 100) + '%';
+            
+            pumpedQ = q; // update global volume flow rate for animation speed
+
+            const rho = 1000;
+            const g = 9.81;
+            const fluidPower = q * rho * g * h; // mechanical fluid power in Watts
+
+            let elecPower;
+            if (pumpedMode === 'generation') {
+                elecPower = fluidPower * eta; // generation output
+            } else {
+                elecPower = fluidPower / eta; // pumping energy cost
+            }
+
+            const mw = elecPower / 1e6; // convert to MW
+            document.getElementById('pumped-power-lbl').innerText = mw.toFixed(2) + ' MW';
+            document.getElementById('svg-head-lbl').textContent = `Height = ${h} m`;
+
+            // Adjust visual levels of reservoir waters slightly
+            const upperWater = document.getElementById('svg-upper-water');
+            const lowerWater = document.getElementById('svg-lower-water');
+            if (upperWater && lowerWater) {
+                if (pumpedMode === 'generation') {
+                    upperWater.setAttribute('y', '66');
+                    upperWater.setAttribute('height', '36');
+                    lowerWater.setAttribute('y', '162');
+                    lowerWater.setAttribute('height', '40');
+                } else {
+                    upperWater.setAttribute('y', '62');
+                    upperWater.setAttribute('height', '40');
+                    lowerWater.setAttribute('y', '166');
+                    lowerWater.setAttribute('height', '36');
+                }
+            }
+        }
+
+        function togglePumpedMode() {
+            const btn = document.getElementById('btn-pumped-mode');
+            const status = document.getElementById('pumped-mode-status');
+            if (!btn || !status) return;
+
+            if (pumpedMode === 'generation') {
+                pumpedMode = 'pumping';
+                btn.innerText = 'Switch to Generating';
+                btn.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded text-center transition';
+                status.innerText = 'Pumping (Storing Energy)';
+                status.className = 'text-blue-400 font-bold';
+            } else {
+                pumpedMode = 'generation';
+                btn.innerText = 'Switch to Pumping';
+                btn.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded text-center transition';
+                status.innerText = 'Generation (High Demand)';
+                status.className = 'text-emerald-400 font-bold';
+            }
+            updatePumpedSim();
+        }
+
+        // --- 3. SOLAR PV SIMULATOR ---
+        function updateSolarSim() {
+            const intensitySlider = document.getElementById('solar-i-slider');
+            const areaSlider = document.getElementById('solar-a-slider');
+            if (!intensitySlider || !areaSlider) return;
+
+            const intensity = parseFloat(intensitySlider.value);
+            const area = parseFloat(areaSlider.value);
+            
+            document.getElementById('solar-i-lbl').innerText = intensity + ' W/m²';
+            document.getElementById('solar-a-lbl').innerText = area.toFixed(1) + ' m²';
+            
+            const power = (0.18) * intensity * area;
+            document.getElementById('solar-p-lbl').innerText = Math.round(power).toLocaleString() + ' W';
+            
+            const cellGrid = document.getElementById('pv-cell-grid');
+            if (cellGrid) {
+                cellGrid.innerHTML = '';
+                const totalBlocks = Math.min(18, Math.max(6, Math.round(area * 1.5)));
+                for (let i = 0; i < totalBlocks; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = "w-8 h-8 rounded border border-slate-700 bg-blue-950";
+                    cell.style.boxShadow = `inset 0 0 10px rgba(56, 189, 248, ${intensity/1200})`;
+                    cellGrid.appendChild(cell);
+                }
+            }
+        }
+
+        // --- 4. ANIMATION LOOPS ---
+        function animateOWCAndPumped() {
+            // OWC Wave simulation animation logic
+            const water = document.getElementById('owc-water');
+            const OWCblade = document.getElementById('owc-blade');
+            const time = performance.now() / 1000;
+            if (water && OWCblade) {
+                const waveHeight = Math.sin(time * 2) * 15;
+                water.setAttribute('d', `M 20 ${140 + waveHeight} Q 60 ${120 + waveHeight} 100 ${140 + waveHeight} T 180 ${140 + waveHeight}`);
+                OWCblade.setAttribute('transform', `rotate(${time * 500} 90 40)`);
+            }
+
+            // Pumped Hydro Simulation animation logic
+            const penstockFlow = document.getElementById('svg-penstock-flow');
+            const pumpedTurbine = document.getElementById('svg-pumped-turbine');
+            if (penstockFlow && pumpedTurbine) {
+                const directionMultiplier = pumpedMode === 'generation' ? -1 : 1;
+                // Flow speed in pipe scales with volume flow rate
+                const flowSpeed = (pumpedQ / 50) * 15 * directionMultiplier;
+                penstockFlow.style.strokeDashoffset = time * flowSpeed * 10;
+                
+                // Rotate turbine blades
+                pumpedTurbineAngle += flowSpeed * 1.5;
+                pumpedTurbine.setAttribute('transform', `rotate(${pumpedTurbineAngle} 100 180)`);
+            }
+
+            requestAnimationFrame(animateOWCAndPumped);
+        }
+
+        // --- 5. VERIFICATION CHECKS ---
+        function toggleSolution(id) { 
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden'); 
+        }
+
+        function checkTask1() {
+            const valA = parseFloat(document.getElementById('task1a-input').value);
+            const valB = parseFloat(document.getElementById('task1b-input').value);
+            const msg = document.getElementById('msg-task-1');
+            if (!msg) return;
+
+            let correctA = Math.abs(valA - 236599) < 1500;
+            let correctB = Math.abs(valB - 85176) < 600;
+            if (correctA && correctB) { 
+                msg.textContent = "Correct! Great calculation skills."; 
+                msg.className = "mt-4 text-emerald-600 font-semibold"; 
+            } else { 
+                msg.textContent = "Incorrect. Please review the formulas and solutions."; 
+                msg.className = "mt-4 text-red-600 font-semibold"; 
+            }
+        }
+
+        function checkTask2() {
+            const valA = parseFloat(document.getElementById('task2a-input').value);
+            const valB = parseFloat(document.getElementById('task2b-input').value);
+            const msg = document.getElementById('msg-task-2');
+            if (!msg) return;
+
+            let correctA = Math.abs(valA - 5.10) < 0.15;
+            let correctB = Math.abs(valB - 7.65) < 0.2;
+            if (correctA && correctB) {
+                msg.textContent = "Correct! Volume flow rate is approx 5.10 m³/s and generated power is 7.65 MW.";
+                msg.className = "mt-4 text-emerald-600 font-semibold";
+            } else {
+                msg.textContent = "Incorrect. Please review the step-by-step solutions.";
+                msg.className = "mt-4 text-red-600 font-semibold";
+            }
+        }
+
+        function checkTask3() {
+            const valA = parseFloat(document.getElementById('task3a-input').value);
+            const valB = parseFloat(document.getElementById('task3b-input').value);
+            const msg = document.getElementById('msg-task-3');
+            if (!msg) return;
+
+            let correctA = Math.abs(valA - 478555) < 2000;
+            let correctB = Math.abs(valB - 167494) < 800;
+            if (correctA && correctB) {
+                msg.textContent = "Correct! Incident wave power is approx 478,555 W and electrical output is 167,494 W.";
+                msg.className = "mt-4 text-emerald-600 font-semibold";
+            } else {
+                msg.textContent = "Incorrect. Check your wave power and efficiency formulas.";
+                msg.className = "mt-4 text-red-600 font-semibold";
+            }
+        }
+
+        const mcqAnswers = { 1: 'B', 2: 'B', 3: 'B', 4: 'B', 5: 'B' };
+        function checkMCQ(qNum, selected) {
+            const feedback = document.getElementById(`feedback-${qNum}`);
+            if (!feedback) return;
+
+            if (selected === mcqAnswers[qNum]) { 
+                feedback.innerText = "Correct! That is correct."; 
+                feedback.className = "text-green-600 font-bold text-sm mt-1"; 
+            } else { 
+                feedback.innerText = "Incorrect. Try again."; 
+                feedback.className = "text-red-600 font-bold text-sm mt-1"; 
+            }
+            feedback.classList.remove('hidden');
+        }
+
+        // Initialize and kick off all scripts on load safely
+        window.addEventListener('DOMContentLoaded', () => {
+            updateWindSim();
+            updatePumpedSim();
+            updateSolarSim();
+            animateOWCAndPumped();
+        });
+    </script>
+</body>
+</html>
